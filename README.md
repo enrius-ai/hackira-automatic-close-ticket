@@ -56,8 +56,6 @@ python3 hy_jira_bridge.py --export-dir /path/to/exports
 2. Fill in the **Jira** card, click **Save**, then **Test connection**.
 3. Use the **Deactivated findings → close Jira tickets** card (see below).
 
-The page title and header show **Hackira Integration: Automatic Closing of Tickets for Deactivated Assets**, and the terminal prints `Hackira Integration running on http://127.0.0.1:8787`.
-
 Stop the app with `Ctrl+C`. Credentials entered in the UI are forgotten when the app stops.
 
 ## Credentials
@@ -86,7 +84,7 @@ The account needs permission to browse, comment on, and transition the tickets.
 This workflow is the **Deactivated findings → close Jira tickets** card of the UI, and the `--headless` mode.
 
 > [!IMPORTANT]
-> Please note that if the asset(s) is re-activated, associated findings will be activated and added back to active Remediation Groups which new tickets may be opened.
+> Please note that if the asset(s) is re-activated, associated findings will be activated and added back to active Remediation Groups which new tickets will be opened.
 
 "Deactivated" findings are findings whose asset is deactivated in Hackuity.
 
@@ -107,9 +105,6 @@ The scan walks every page (1,000 findings per page, the API maximum) and collect
 
 The result shows the total number of matching findings, the number scanned, and the linked tickets. Tickets still open in Jira are pre-selected. The **Linked via** column tells whether a ticket is attached to the finding, its asset, or a perimeter.
 
-> [!TIP]
-> For large platforms, run a first scan with **Max findings to scan** set to `1000` to check the results, then set it back to `0`.
-
 ### 2. Dry run
 
 For each selected ticket, shows the Jira transition that would be applied and, if **Remove ticket link in Hackuity after closing** is checked, the number of links that would be removed. Nothing is changed.
@@ -123,9 +118,6 @@ Adds an optional comment, then applies the transition:
 - No suitable transition: the ticket is skipped and the available transitions are listed.
 - Ticket already in a "Done"-category status: nothing is changed in Jira (reported as `already closed in Jira`).
 
-> [!IMPORTANT]
-> If the Hackuity Jira connector runs a two-way sync, closing a ticket can change the sub-status of the linked findings in Hackuity. Tickets linked through an asset or a perimeter can also cover findings that are still active: review the **Linked via** column before closing.
-
 ### 4. Remove ticket link in Hackuity after closing (optional)
 
 The Hackuity connector sync does not process deactivated findings, so links to tickets closed by this app stay in Hackuity. When **Remove ticket link in Hackuity after closing** is checked (or `--remove-links` is used in headless mode), the app deletes these links after closing:
@@ -134,9 +126,6 @@ The Hackuity connector sync does not process deactivated findings, so links to t
 - Each link is identified by its `issueMappingId`, collected during the scan (see the `issue_mapping_ids` column of `linked_tickets.csv`).
 - Call used: `DELETE /api/v1/namespaces/{ns}/projectManagerIssueMappings/{issueMappingId}`. It returns `200` (removed) or `202` (accepted, processed asynchronously).
 - To clean up tickets that are already closed in Jira but still linked, select them in the ticket list (they are not pre-selected) and run the close step with the option checked.
-
-> [!WARNING]
-> This endpoint exists in the Hackuity API but is **not part of the public API reference**. Confirm with the Hackuity product / API team before using it in production, and test it on one ticket first.
 
 > [!NOTE]
 > Removing a link is not the same as the connector's **unlink** option (`unlinkTicket` in the enhanced sync status mapping), which controls whether a closed ticket is reopened or a new ticket is created when a vulnerability resurfaces. This app does not change that setting.
