@@ -1,0 +1,23 @@
+{
+  "hackuity": {
+    "baseUrl": "https://xxxxx.corp.api.hy.hackuity.io",
+    "namespace": "Nxxxx",
+    "apiKey": "xxxx"
+  },
+  "jira": {
+    "baseUrl": "https://xxxx.atlassian.net",
+    "authType": "basic",
+    "email": "xxxxx",
+    "token": "xxxxx"
+  },
+  "scan": {
+    "states": ["OPEN"],
+    "ignored": false,
+    "textFilter": "",
+    "extraCriteria": {}
+  },
+  "close": {
+    "transitionName": "",
+    "comment": "Closed automatically: the related Hackuity asset is deactivated."
+  }
+}
